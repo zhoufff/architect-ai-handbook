@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的 AI 开发工作流方案图</title>
+<meta name="description" content="一个不写代码的建筑师，打算怎样让 AI 自己干活、只在四处停下来等人。还没跑过。">
+<style>
+:root{
+  color-scheme:light;
+  --trace:#e6ebe9;      /* 硫酸纸 */
+  --sheet:#fbfcfb;      /* 图纸 */
+  --ink:#22323a;        /* 墨线 */
+  --soft:#55656c;       /* 次要文字 */
+  --hair:#b9c4c4;       /* 细线 */
+  --red:#bf2e1b;        /* 红铅笔：你 */
+  --red-wash:#fbe9e5;
+  --blue:#2b6187;       /* 别人的 */
+  --blue-wash:#dfeaf1;
+  --yellow:#f0d565;     /* 草图纸：自己写的 */
+  --yellow-wash:#fbf3cf;
+  --green:#2f6f4e;
+  --title:"STFangsong","FangSong","FangSong_GB2312","Songti SC",serif;
+  --body:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--trace);color:var(--ink);font:16px/1.75 var(--body)}
+.page{max-width:1120px;margin:0 auto;padding:40px 28px 64px}
+h1,h2,h3{font-family:var(--title);font-weight:400;margin:0;line-height:1.25}
+h1{font-size:clamp(36px,6vw,60px);letter-spacing:.04em}
+h2{font-size:30px;letter-spacing:.03em}
+h3{font-size:21px}
+p{margin:0}
+code{font:0.92em/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--blue-wash);color:#1d4967;padding:1px 6px;border-radius:3px;white-space:nowrap}
+a{color:var(--blue)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px 48px;align-items:end;margin-bottom:26px}
+.lead{font-size:19px;line-height:1.7;margin-top:14px;max-width:34em}
+.sign{border:1.5px solid var(--ink);background:var(--sheet);font-size:14px;border-collapse:collapse}
+.sign th,.sign td{border:1px solid var(--ink);padding:5px 12px;text-align:left;font-weight:400;line-height:1.5}
+.sign th{color:var(--soft);white-space:nowrap}
+.sign .stop{color:var(--red)}
+
+.sheet{background:var(--sheet);border:1.5px solid var(--ink);outline:1px solid var(--hair);outline-offset:-9px;padding:26px}
+.plan{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.plan svg{display:block;width:100%;height:auto}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.steps button{background:none;border:1px solid var(--hair);padding:5px 11px;font-size:14px;line-height:1.5}
+.steps button:hover{border-color:var(--ink)}
+.steps button.you{color:var(--red);border-color:#dfa89f}
+.steps button[aria-current="step"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.steps button.you[aria-current="step"]{background:var(--red);border-color:var(--red)}
+.now{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px 32px;border-top:1px solid var(--hair);padding-top:18px;min-height:236px}
+.now h3{font-size:25px}
+.need{display:inline-block;margin:10px 0 8px;padding:2px 10px;font-size:15px;background:var(--trace);color:var(--soft)}
+.need.you{background:var(--red);color:#fff}
+.need.errand{background:var(--red-wash);color:#7e1c0f}
+.uses{font-size:14px;color:var(--soft);margin-top:10px}
+.say{margin:0;padding:0;list-style:none;font-size:15px;line-height:1.65}
+.say li{padding:8px 13px;margin-bottom:8px;border:1px solid var(--hair);white-space:pre-line;max-width:92%}
+.say li.me{margin-left:auto;width:fit-content;background:var(--red-wash);border-color:#e9bdb5;color:#7e1c0f}
+.go{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.go button{padding:8px 20px;border:1.5px solid var(--ink);background:var(--sheet)}
+.go button.main{background:var(--ink);color:#fff}
+.go span{font-size:14px;color:var(--soft)}
+
+section{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px 44px;margin-top:64px;align-items:start}
+section>header p{color:var(--soft);font-size:15px;margin-top:10px;line-height:1.7}
+
+.layer{display:grid;grid-template-columns:168px minmax(0,1fr);gap:0 0;align-items:stretch}
+.mat{border:1.5px solid var(--ink);border-bottom:none}
+.note{position:relative;padding:0 0 0 58px;display:flex;flex-direction:column;justify-content:center}
+.note::before{content:"";position:absolute;left:0;top:50%;width:46px;border-top:1px solid var(--ink)}
+.note::after{content:"";position:absolute;left:43px;top:calc(50% - 3px);width:7px;height:7px;border-radius:50%;background:var(--ink)}
+.note p{font-size:15px;line-height:1.65}
+.m1{min-height:74px;background:var(--yellow)}
+.m2{min-height:88px;background:var(--sheet) radial-gradient(circle,var(--ink) 1.3px,transparent 1.6px) 0 0/13px 13px}
+.m3{min-height:168px;background:repeating-linear-gradient(45deg,var(--blue-wash) 0 9px,var(--blue) 9px 10.5px)}
+.m4{min-height:98px;border-bottom:1.5px solid var(--ink);background:repeating-linear-gradient(0deg,#cfd8d8 0 11px,var(--ink) 11px 12px)}
+.swap{margin-top:22px;font-size:15px;border-left:4px solid var(--blue);padding:4px 0 4px 16px}
+
+table.list{width:100%;border-collapse:collapse;font-size:15.5px;line-height:1.65}
+.list th,.list td{text-align:left;vertical-align:top;padding:12px 14px 12px 0;border-top:1px solid var(--hair);font-weight:400}
+.list tr:last-child>*{border-bottom:1px solid var(--hair)}
+.list th{white-space:nowrap;font-family:var(--title);font-size:20px;color:var(--red);line-height:1.4}
+.count{margin-top:30px;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:14px 20px;align-items:center;font-size:15px}
+.ticks{display:flex;flex-wrap:wrap;gap:5px}
+.ticks i{width:11px;height:24px;background:var(--red)}
+.ticks i.maybe{background:none;border:1.5px dashed var(--red)}
+.small{font-size:14px;color:var(--soft);margin-top:12px}
+
+.flow{width:100%;border-collapse:collapse;font-size:15px;line-height:1.6;background:var(--sheet);border:1px solid var(--ink)}
+.flow th,.flow td{text-align:left;padding:7px 14px;border-top:1px solid var(--hair);font-weight:400;vertical-align:top}
+.flow th{color:var(--soft);font-size:14px;border-top:none}
+.flow code{white-space:normal;overflow-wrap:anywhere}
+.flow b{font-weight:400;display:inline-block;background:var(--green);color:#fff;padding:0 10px;font-size:14px}
+.flow b.some{background:none;color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+
+.day{background:var(--sheet);border:1px solid var(--ink);padding:18px 22px}
+.day dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 22px;font-size:15px}
+.day dt{color:var(--soft)}
+.day dd{margin:0}
+.day .hot{color:var(--red)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 36px}
+
+.loop svg{display:block;width:100%;height:auto;max-width:640px}
+.rules{margin:22px 0 0;padding-left:1.4em}
+.rules li{margin-bottom:8px;padding-left:4px}
+
+.road{list-style:none;margin:0;padding:0;border-left:3px solid var(--ink)}
+.road li{position:relative;padding:0 0 28px 30px}
+.road li:last-child{padding-bottom:0}
+.road li::before{content:"";position:absolute;left:-10.5px;top:5px;width:18px;height:18px;border:2.5px solid var(--ink);background:var(--trace);border-radius:50%}
+.road li.done::before{background:var(--ink)}
+.road li.next::before{border-color:var(--red);background:var(--red)}
+.road .where{color:var(--red);font-size:15px}
+.road .visits{color:var(--soft);font-size:14px}
+.road p{font-size:15.5px}
+
+ul.plain{margin:0;padding-left:1.2em}
+ul.plain li{margin-bottom:8px}
+footer{margin-top:64px;border-top:1.5px solid var(--ink);padding-top:16px;font-size:14px;color:var(--soft)}
+
+.t-room{font-family:var(--title);fill:var(--ink)}
+.t-sub{font-family:var(--body);fill:var(--soft)}
+.t-tk{font-family:var(--body);fill:var(--ink)}
+.route{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+
+@media (max-width:820px){
+  .page{padding:26px 16px 48px}
+  .head,.now,section,.two{grid-template-columns:minmax(0,1fr)}
+  .head{gap:20px}
+  .sheet{padding:18px 14px;outline-offset:-6px}
+  .now{min-height:0}
+  section{margin-top:52px}
+  .sign{width:100%}
+}
+@media (max-width:520px){
+  .layer{grid-template-columns:70px minmax(0,1fr)}
+  .note{padding-left:34px}
+  .note::before{width:24px}
+  .note::after{left:21px}
+  .note{padding-top:8px;padding-bottom:8px}
+  .list,.list tbody,.list tr,.list th,.list td{display:block;border:none;padding:0}
+  .list tr{border-top:1px solid var(--hair);padding:12px 0}
+  .list tr:last-child>*{border:none}
+  .count{grid-template-columns:minmax(0,1fr);gap:6px}
+  .count .ticks{margin-bottom:10px}
+  .flow,.flow tbody{display:block}
+  .flow tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 12px;border-top:1px solid var(--hair)}
+  .flow tr:first-child{display:none}
+  .flow tr:nth-child(2){border-top:none}
+  .flow td{padding:0;border:none}
+  .flow td:nth-child(3){order:4;color:var(--soft);font-size:14px;text-align:right}
+  .flow td:nth-child(2){order:3}
+  .flow td:nth-child(4){order:2;text-align:right}
+  .day dl{grid-template-columns:minmax(0,1fr);gap:0}
+  .day dd{margin-bottom:10px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .route.run{animation:run .7s ease-out both}
+  @keyframes run{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="head">
+  <div>
+    <h1>开发工作流方案</h1>
+    <p class="lead">你只跟主控说话。下面这张平面图里，只有一扇红门是你的。说清目标以后，AI 只在四处停下来等你，其余的它们自己干。</p>
+    <p class="lead" style="font-size:16px;color:var(--soft)">这是我（建筑师，不写代码）给自己定的方案，图里的“你”就是用它的人。还一次都没跑过，欢迎挑毛病。</p>
+  </div>
+  <table class="sign">
+    <tr><th>方案</th><td>第一版</td></tr>
+    <tr><th>进度</th><td class="stop">还没跑过</td></tr>
+    <tr><th>日期</th><td>2026-12-27</td></tr>
+  </table>
+</div>
+
+<div class="sheet plan">
+  <ol class="steps" id="steps" aria-label="一个功能从头到尾"></ol>
+  <div class="go">
+    <button class="main" id="next">下一步</button>
+    <button id="prev">上一步</button>
+    <span>拿“报修单导出表格”举例，是示意，不是真界面</span>
+  </div>
+  <div id="draw"></div>
+  <div class="now">
+    <div aria-live="polite">
+      <h3 id="nt"></h3>
+      <span class="need" id="nn"></span>
+      <p id="nd"></p>
+      <p class="uses" id="nu"></p>
+    </div>
+    <ul class="say" id="ns"></ul>
+  </div>
+</div>
+
+<section>
+  <header>
+    <h2>谁的活用谁的</h2>
+    <p>像一道墙的构造做法：骨架和基础都用别人的，我们只抹最外面薄薄一层。</p>
+  </header>
+  <div>
+    <div class="layer"><div class="mat m1"></div><div class="note"><h3>面层：我们自己写的五份短文</h3><p>流程表，“只在四处等你”的规矩，给验收 AI 的交代词，日报看哪四栏，票上的几句约定。</p></div></div>
+    <div class="layer"><div class="mat m2"></div><div class="note"><h3>配件：pstack 的四个单件，Claude 官方的“真跑一遍”</h3><p>把大白话整理成行内的词，说清到哪了，查改动会不会弄坏别处，把数字讲明白。</p></div></div>
+    <div class="layer"><div class="mat m3"></div><div class="note"><h3>骨架：Matt 的正式版</h3><p>盘问、写规格、拆票、派施工、审查、复盘，一整套。技能就是写给 AI 的做事步骤，主控走到哪一步，就自己读哪一步的原文照做，你不用敲命令。</p></div></div>
+    <div class="layer"><div class="mat m4"></div><div class="note"><h3>基础：GitHub</h3><p>放代码和任务单的网站。票、留言、看板都在这里，Claude 和 Codex 看的是同一处。</p></div></div>
+    <p class="swap">以后要换：别人的原文一个字不改，更新了就整份换新版。票和代码在最底下，换骨架时不用搬。备选是 BMAD。</p>
+  </div>
+</section>
+
+<section>
+  <header>
+    <h2>只在四处等你</h2>
+    <p>这套停法先只在试验场里试，试成了才进真项目。</p>
+  </header>
+  <div>
+    <table class="list">
+      <tr><th>一　认一页</th><td>开工前看一页：目标、不做什么、做完什么样、什么样算错、要你选的取舍、这次允许碰什么、上限。</td></tr>
+      <tr><th>二　验第一张</th><td>第一张票做完，你亲手点一遍。你没验过，后面的票不派。</td></tr>
+      <tr><th>三　卡住才问</th><td>碰上红线，或者同一处三轮不过、到了上限、规格有错。一次只问一件。</td></tr>
+      <tr><th>四　竣工签字</th><td>标了亲手的你自己点，其余看证据。你同意并进正式版，票才算关。</td></tr>
+    </table>
+    <div class="count" aria-label="五张票的功能，到场次数从 31 次降到 6 到 8 次">
+      <span>现在，31 次</span><div class="ticks" id="t31" aria-hidden="true"></div>
+      <span>按这套，6 到 8 次</span><div class="ticks" id="t8" aria-hidden="true"></div>
+    </div>
+    <p class="small">按一个五张票的功能推算，没试过。6 到 8 次里拍板 4 次，其余是叫 Codex 提意见这类跑腿。不含说目标、答盘问、发布，也不含做完看复盘建议的那一次。</p>
+  </div>
+</section>
+
+<section>
+  <header>
+    <h2>想管它用什么</h2>
+    <p>看这张流程表。一行就是一个开关，开着，主控走到这一步就自己读那份原文照做。</p>
+  </header>
+  <div>
+    <table class="flow">
+      <tr><th>走到哪一步</th><th>读哪一份</th><th>谁的</th><th>开关</th></tr>
+      <tr><td>整理你的大白话</td><td><code>reframe</code></td><td>pstack</td><td><b>开</b></td></tr>
+      <tr><td>盘问</td><td><code>grill-with-docs</code></td><td>Matt</td><td><b>开</b></td></tr>
+      <tr><td>写规格、拆票</td><td><code>to-spec</code> <code>to-tickets</code></td><td>Matt</td><td><b>开</b></td></tr>
+      <tr><td>派施工</td><td><code>implement-spec</code></td><td>Matt</td><td><b>开</b></td></tr>
+      <tr><td>审查</td><td><code>code-review</code></td><td>Matt</td><td><b>开</b></td></tr>
+      <tr><td>查会不会弄坏别处</td><td><code>blast-radius</code></td><td>pstack</td><td><b class="some">高风险的票才开</b></td></tr>
+      <tr><td>真跑一遍</td><td><code>run</code></td><td>Claude 官方</td><td><b>开</b></td></tr>
+      <tr><td>说清到哪了、等你定什么</td><td><code>ketchup</code></td><td>pstack</td><td><b>开</b></td></tr>
+      <tr><td>报数字时讲明白</td><td><code>principle-explain-the-number</code></td><td>pstack</td><td><b class="some">票里要报数才开</b></td></tr>
+      <tr><td>复盘</td><td><code>retro</code></td><td>Matt</td><td><b>开</b></td></tr>
+    </table>
+    <p class="small">这是打算放进去的内容，表还没建。它是一份文字，不是能点的按钮。改了以后，新开的会话马上照新的来。照实说：读过不等于照做，照没照做要靠审查那一步查。</p>
+  </div>
+</section>
+
+<section>
+  <header>
+    <h2>想看进度时</h2>
+    <p>两个办法，都不用你去翻各个窗口。</p>
+  </header>
+  <div class="two">
+    <div>
+      <h3>看 GitHub 看板</h3>
+      <p>每张票在哪一栏，哪些在“等我”。看得到票，看不到 AI 正在说什么。</p>
+    </div>
+    <div>
+      <h3>问一句“出日报”</h3>
+      <p>会话当场查一遍，出四栏。不会自动送来，也不实时。</p>
+    </div>
+    <div class="day" style="grid-column:1/-1">
+      <h3 style="margin-bottom:12px">工地日报（示意）</h3>
+      <dl>
+        <dt>等你签字的</dt><dd class="hot">报修单导出：第一张票做完，等你验</dd>
+        <dt>每个工地到哪了</dt><dd>报修单导出，3 张票做完 1 张</dd>
+        <dt>发出去的签收了没有</dt><dd>发给 Codex 的一份，已签收</dd>
+        <dt>这张日报没看到的</dt><dd>另一台电脑上的会话，没写进文件的事</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section>
+  <header>
+    <h2>越用越好</h2>
+    <p>每个功能做完，主控用 Matt 的 <code>retro</code> 复盘一次。</p>
+  </header>
+  <div class="loop">
+    <div id="loop"></div>
+    <ol class="rules">
+      <li>AI 可以复盘、提建议，但不能自己写进规矩。每条建议都要指得出一次真犯过的错。</li>
+      <li>每次最多五条，写清起因和对你的影响，你点头才生效。加自动检查也一样。</li>
+      <li>硬停和边界，AI 不许动，只有你能改。</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <header>
+    <h2>先做哪步</h2>
+    <p>前一步不过，后一步不做。到场次数是估的。</p>
+  </header>
+  <ol class="road">
+    <li class="done"><h3>定方案</h3><p>就是这一页。</p></li>
+    <li class="next"><h3>考验收</h3><p class="where">现在到这一步，还没开始</p><p>同一个小工具做三份，两份里藏着错，让不知情的 AI 去验，看它抓不抓得住。</p><p class="visits">你到场 5 到 6 次</p></li>
+    <li><h3>试验场走一遍</h3><p>在只有假数据的地方，先派一批练手的假任务，再做一个两三张票的小功能。看主控接不接得下去，该停的停不停。</p><p class="visits">你到场 13 到 16 次</p></li>
+    <li><h3>真项目做一个小功能</h3><p>前两步过了才做。看有真代码时还守不守得住。</p><p class="visits">你到场 11 到 15 次</p></li>
+    <li><h3>回来问你</h3><p>要不要做图形面板，到时再定。</p></li>
+  </ol>
+</section>
+
+<section>
+  <header>
+    <h2>照实说</h2>
+  </header>
+  <ul class="plain">
+    <li>这套一次都没跑过，图上画的是打算怎么做。</li>
+    <li>没有证据说明哪一家的流程能让做出来的东西更好。</li>
+    <li>现在没有工具拦着 AI，全靠它守规矩，所以先在没有真东西的试验场里试。</li>
+    <li>还没有的：管所有项目的“大总管”，一屏实时看全所有会话，Claude 和 Codex 直接对话，没人看着自己跑很久。</li>
+  </ul>
+</section>
+
+<footer>用到的别人的东西：<a href="https://github.com/mattpocock/skills">Matt Pocock 的 skills</a>，<a href="https://github.com/cursor/plugins/tree/main/pstack">pstack</a>，<a href="https://github.com/bmad-code-org/BMAD-METHOD">BMAD</a>。墙、平面图和“四处等你”是我自己的整理，和原作者无关。更多做法见<a href="../">建筑师的 AI 开发手册</a>，想法可以提到 <a href="https://github.com/zhoufff/architect-ai-handbook/issues">Issues</a>。</footer>
+</div>
+
+<script>
+const T=['按月导出','验第一张','导出时的提示','没数据时怎么显示'];
+/* 票的状态：q 排队，b 被挡住，w 在做，y 等你，r 退回重做，d 做完，v 你验过，x 关了 */
+const ST={q:['排队','--soft'],b:['前面没验，先不派','--soft'],w:['在做','--blue'],y:['等你','--red'],r:['退回重做','--blue'],d:['做完','--green'],v:['你验过了','--green'],x:['已关','--green']};
+const S=[
+ {n:'说目标',t:'你说一句，它来盘问',you:'答问，像平时聊天',room:'M',to:'you',tk:null,
+  d:'主控把你的大白话问清楚：要什么，不要什么，怎么算做好。',
+  u:'用的是 pstack 的 <code>reframe</code> 和 Matt 的 <code>grill-with-docs</code>',
+  s:[[1,'报修单要能导出表格，给行政用'],[0,'问你两件：\n导全部，还是按月导？\n要不要带上报修人电话？'],[1,'按月导，不带电话']]},
+ {n:'写规格、拆票',t:'主控写成图纸，拆成几张票',room:'A',to:'A',self:1,e:'跑一趟腿：叫 Codex 去看一眼票',tk:'qbbb',
+  d:'票就是任务单，一张票一件小事。多放一张写给你的“验第一张”，其余的票都排在它后面。拆法先请 Codex 挑一遍毛病。',
+  u:'用的是 Matt 的 <code>to-spec</code> 和 <code>to-tickets</code>',
+  s:[[0,'图纸和票都写好了。\n请让 Codex 去看一眼这几张票，挑挑毛病。'],[1,'它看完了，意见写在票下面']]},
+ {n:'一 认一页',t:'第一处等你：认一页',you:'看一页，回一个“行”',room:'M',to:'you',tk:'qbbb',
+  d:'图纸和拆法摆成一页。你判断上半页，技术上的取舍在下半页，Codex 已经先查过。',
+  s:[[0,'目标：按月导出，不带电话\n做完什么样：选 12 月，点导出，得到 12 条\n这次只碰报修单这一页\n拆成 3 张票，这样行吗？'],[1,'行']]},
+ {n:'做第一张',t:'派一个新的 AI 做第一张票',room:'B',to:'B',tk:'wbbb',
+  d:'一张票派一个新的 AI，一次只派一张。它有事只找主控，不会来找你。',
+  u:'用的是 Matt 的 <code>implement-spec</code>',
+  s:[[0,'开工了。第一张做完我叫你。']]},
+ {n:'二 验第一张',t:'第二处等你：验第一张',you:'亲手点一遍',room:'M',to:'you',tk:'dybb',
+  d:'趁只做了一张，先确认方向没歪。你没验过，后面的票不派。',
+  s:[[0,'第一张好了，请你亲手点一下：\n选 12 月，点“导出”，应看到 12 条'],[1,'对的，12 条']]},
+ {n:'做其余的',t:'其余的票，它们自己做完',room:'B',to:'B',tk:'vvwq',
+  d:'一张接一张做，做完并进草稿线。草稿线是 AI 自己的一份草稿，删掉也不影响正式版。',
+  u:'全部做完，再用 Matt 的 <code>code-review</code> 审一次',
+  s:[[0,'（没有消息。卡住了才会来找你）']]},
+ {n:'三 卡住才问',t:'第三处等你：碰上才有',you:'一次答一件',room:'M',to:'you',tk:'vvyq',
+  d:'碰上红线，或者同一处三轮还不过，就停下来问，不硬闯。没碰上，这一处就没有。',
+  s:[[0,'“导出时的提示”改了三轮还不过。\n原因：规格没说导出失败时怎么办。\n我建议弹一句“没导出来，请再试”，行吗？'],[1,'行']]},
+ {n:'真跑一遍',t:'没参与的 AI 来验收',room:'C',to:'C',tk:'vvrd',
+  d:'换一个没写过这些代码的 AI，像用户一样打开、点、看结果。验出毛病，直接退回重做。',
+  u:'用的是 Claude 官方自带的 <code>run</code>，加我们写的一段交代',
+  s:[[0,'（没有消息。退回和重做都在它们之间）']]},
+ {n:'四 竣工签字',t:'第四处等你：竣工签字',you:'点两下，看截图，签字或退回',room:'M',to:'you',out:1,tk:'vvyy',
+  d:'你同意并进正式版，票才算关。并进去和发布，每次都要问你。',
+  s:[[0,'三张都做完了，另一个 AI 真跑过。\n验出 1 处毛病，已经修好。\n请你自己点 2 项，其余看截图。\n可以签字，并进正式版吗？'],[1,'可以']]},
+ {n:'复盘',t:'做完复盘一次',you:'看最多五条建议，点头才改',room:'M',to:'you',tk:'xxxx',
+  d:'先查上次改的管没管用，再提新的。AI 只提建议，不自己改规矩。',
+  u:'用的是 Matt 的 <code>retro</code>',
+  s:[[0,'这次有 1 条建议：\n规格漏写了“失败时怎么办”，多问了你一次。\n以后写规格时固定带上这一项，行吗？'],[1,'行']]}
+];
+/* 两套平面：横版给电脑，竖版给手机 */
+const wide={vb:[1000,446],fs:[23,14,15,13.5],rooms:{Y:[14,16,190,412],M:[204,16,216,412],A:[420,16,180,196],B:[600,16,206,196],C:[806,16,180,196],G:[420,212,566,216]},
+ p:{Y:[109,250],M:[312,250],A:[510,142],B:[703,142],C:[896,142]},
+ doors:[['v',204,250,1,'red'],['v',420,250,-1],['h',510,212,-1],['h',703,212,-1],['h',896,212,-1],['v',986,250,-1,'out']],
+ path:k=>({A:[[312,250],[510,250],[510,170]],B:[[312,250],[703,250],[703,170]],C:[[312,250],[896,250],[896,170]]})[k],
+ out:[[312,250],[984,250]],tk:[[434,304,128,92],[572,304,128,92],[710,304,128,92],[848,304,128,92]],gl:[434,290],ol:[944,278,'end']};
+const tall={vb:[360,640],fs:[18,12,12.5,11.5],rooms:{Y:[6,6,128,170],M:[134,6,220,170],G:[6,176,348,248],A:[6,424,116,206],B:[122,424,116,206],C:[238,424,116,206]},
+ p:{Y:[70,104],M:[250,104],A:[64,540],B:[180,540],C:[296,540]},
+ doors:[['v',134,104,1,'red'],['h',180,176,1],['h',64,424,-1],['h',180,424,-1],['h',296,424,-1],['v',354,392,-1,'out']],
+ path:k=>({A:[[180,104],[180,392],[64,392],[64,512]],B:[[180,104],[180,512]],C:[[180,104],[180,392],[296,392],[296,512]]})[k],
+ out:[[180,104],[180,392],[352,392]],tk:[[16,212,150,74],[194,212,150,74],[16,296,150,74],[194,296,150,74]],gl:[16,200],ol:[310,384,'end']};
+const NAME={Y:['门厅','你在这里'],M:['主控室','一个项目一个主控'],A:['图纸室','写规格、拆票'],B:['施工间','一张票一个 AI'],C:['验收间','没参与的 AI']};
+let i=0;
+const $=k=>document.getElementById(k);
+const css=v=>`var(${v})`;
+function door([o,x,y,s,kind]){
+  const r=18,c=kind==='red'?css('--red'):css('--ink'),w=kind==='red'?3.5:1.6;
+  const gap=o==='v'?`M${x} ${y-r}V${y+r}`:`M${x-r} ${y}H${x+r}`;
+  const leaf=o==='v'?`M${x} ${y-r}h${2*r*s}`:`M${x-r} ${y}v${2*r*s}`;
+  const arc=o==='v'?`M${x+2*r*s} ${y-r}A${2*r} ${2*r} 0 0 ${s>0?1:0} ${x} ${y+r}`:`M${x-r} ${y+2*r*s}A${2*r} ${2*r} 0 0 ${s>0?0:1} ${x+r} ${y}`;
+  return `<path d="${gap}" stroke="var(--sheet)" stroke-width="8"/><path d="${leaf}" fill="none" stroke="${c}" stroke-width="${w}"/><path d="${arc}" fill="none" stroke="${c}" stroke-width="${kind==='red'?2:1}" stroke-dasharray="${kind==='red'?'none':'3 3'}"/>`;
+}
+function who(x,y,t,c){return `<circle cx="${x}" cy="${y}" r="17" fill="${c}"/><text x="${x}" y="${y+5.5}" text-anchor="middle" font-size="15" fill="#fff" font-family="PingFang SC,Microsoft YaHei,sans-serif">${t}</text>`}
+function draw(){
+  const s=S[i],L=matchMedia('(max-width:620px)').matches?tall:wide,[W,H]=L.vb,[f1,f2,f3,f4]=L.fs,isTall=L===tall;
+  let g='';
+  for(const k in L.rooms){const [x,y,w,h]=L.rooms[k];
+    const on=(k===s.room&&!s.you)||(s.you&&(k==='Y'||k==='M'));
+    g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${on?(s.you?css('--red-wash'):css('--blue-wash')):css('--sheet')}" stroke="${css('--ink')}" stroke-width="5"/>`}
+  g+=L.doors.map(door).join('');
+  const pts=s.to==='you'?[L.p.M,L.p.Y]:[L.p.M,...L.path(s.to)];
+  const line=(p,c)=>`<path class="route run" pathLength="1" stroke-dasharray="1" d="M${p.map(q=>q.join(' ')).join('L')}" stroke="${c}"/>`;
+  g+=line(pts,css(s.you?'--red':'--blue'));
+  if(s.out)g+=line([L.p.M,...L.out],css('--green'));
+  for(const k in NAME){const x=L.rooms[k][0],y=L.rooms[k][1]+(isTall&&'ABC'.includes(k)?142:0);
+    g+=`<text class="t-room" x="${x+14}" y="${y+f1+9}" font-size="${f1}">${NAME[k][0]}</text><text class="t-sub" x="${x+14}" y="${y+f1+9+f2+8}" font-size="${f2}">${NAME[k][1]}</text>`}
+  g+=who(...L.p.Y,'你',css('--red'))+(s.self?`<circle cx="${L.p.M[0]}" cy="${L.p.M[1]}" r="15" fill="${css('--sheet')}" stroke="${css('--ink')}" stroke-width="2" stroke-dasharray="4 4"/>`:who(...L.p.M,'主',css('--ink')));
+  if('ABC'.includes(s.room))g+=s.self?who(...L.p.A,'主',css('--ink')):who(...L.p[s.room],'AI',css('--blue'));
+  g+=`<text class="t-room" x="${L.gl[0]}" y="${L.gl[1]}" font-size="${isTall?16:19}">${isTall?'公告廊：GitHub':'公告廊：GitHub 上的票'}</text>`;
+  if(s.tk)g+=`<text class="t-sub" x="${isTall?344:640}" y="${L.gl[1]}" ${isTall?'text-anchor="end"':''} font-size="${f2}">黄的那张是写给你的</text>`;
+  g+=`<text class="t-sub" x="${L.ol[0]}" y="${L.ol[1]}" text-anchor="${L.ol[2]}" font-size="${f2}" ${s.out?`style="fill:${css('--green')}"`:''}>通往正式版</text>`;
+  L.tk.forEach(([x,y,w,h],n)=>{
+    if(!s.tk){g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${css('--hair')}" stroke-dasharray="4 4"/>`;return}
+    const [lab,c]=ST[s.tk[n]],mine=n===1,name=T[n],cut=name.length*f3>w-20;
+    g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${s.tk[n]==='y'?css('--red-wash'):mine?css('--yellow-wash'):'#fff'}" stroke="${css(s.tk[n]==='y'?'--red':'--ink')}" stroke-width="${s.tk[n]==='y'?2:1}"/><circle cx="${x+w/2}" cy="${y+1}" r="4" fill="${css('--ink')}"/>`;
+    const lines=cut?[name.slice(0,Math.ceil(name.length/2)),name.slice(Math.ceil(name.length/2))]:[name];
+    lines.forEach((l,q)=>g+=`<text class="t-tk" x="${x+10}" y="${y+f3+9+q*(f3+5)}" font-size="${f3}">${l}</text>`);
+    g+=`<text x="${x+10}" y="${y+h-10}" font-size="${f4}" font-family="PingFang SC,Microsoft YaHei,sans-serif" style="fill:${css(c)}">${lab}</text>`});
+  $('draw').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="平面流线图，当前这一步：${s.t}">${g}</svg>`;
+  $('nt').textContent=s.t;$('nn').textContent=s.you?'要你做的：'+s.you:s.e||'不用你管';$('nn').className='need'+(s.you?' you':s.e?' errand':'');
+  $('nd').textContent=s.d;$('nu').innerHTML=s.u||'';
+  $('ns').replaceChildren(...s.s.map(([me,t])=>{const e=document.createElement('li');if(me)e.className='me';e.textContent=t;return e}));
+  document.querySelectorAll('#steps button').forEach((b,n)=>n===i?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
+  $('next').textContent=i===S.length-1?'从头再看':'下一步';$('prev').hidden=i===0;
+}
+S.forEach((s,n)=>{const li=document.createElement('li'),b=document.createElement('button');b.textContent=s.n;if(s.you)b.className='you';b.onclick=()=>{i=n;draw()};li.append(b);$('steps').append(li)});
+$('next').onclick=()=>{i=(i+1)%S.length;draw()};
+$('prev').onclick=()=>{i=Math.max(0,i-1);draw()};
+$('t31').innerHTML='<i></i>'.repeat(31);$('t8').innerHTML='<i></i>'.repeat(6)+'<i class="maybe"></i>'.repeat(2);
+function loop(){
+  const m=matchMedia('(max-width:620px)').matches;
+  const N=[['做完一个功能',''],['先查上次改的','管没管用'],['最多提五条','写清哪次犯的错'],['你点头','才改']];
+  const W=m?340:640,H=m?330:150,bw=m?250:138,bh=m?56:84;let g='';
+  N.forEach(([a,b],n)=>{const x=m?20:4+n*165,y=m?6+n*80:8,you=n===3;
+    g+=`<rect x="${x}" y="${y}" width="${bw}" height="${bh}" fill="${you?css('--red-wash'):css('--sheet')}" stroke="${css(you?'--red':'--ink')}" stroke-width="1.5"/>`;
+    g+=`<text class="t-tk" x="${x+bw/2}" y="${y+(b?(m?24:37):(m?33:47))}" text-anchor="middle" font-size="15">${a}</text>`+(b?`<text class="t-sub" x="${x+bw/2}" y="${y+(m?43:59)}" text-anchor="middle" font-size="13">${b}</text>`:'');
+    if(n<3)g+=m?`<path d="M${x+bw/2} ${y+bh+3}v16" stroke="${css('--ink')}" stroke-width="1.6" marker-end="url(#ar)"/>`:`<path d="M${x+bw+3} ${y+bh/2}h16" stroke="${css('--ink')}" stroke-width="1.6" marker-end="url(#ar)"/>`});
+  g+=m?`<path d="M272 274h34V34h-28" fill="none" stroke="${css('--ink')}" stroke-width="1.6" marker-end="url(#ar)"/>`:`<path d="M568 94v32H73v-26" fill="none" stroke="${css('--ink')}" stroke-width="1.6" marker-end="url(#ar)"/>`;
+  g+=m?'':`<text class="t-sub" x="320" y="145" text-anchor="middle" font-size="13">下一个功能</text>`;
+  $('loop').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="复盘循环：做完功能，查上次改的管没管用，最多提五条，你点头才改，再做下一个功能"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="${css('--ink')}"/></marker></defs>${g}</svg>`;
+}
+draw();loop();
+matchMedia('(max-width:620px)').addEventListener('change',()=>{draw();loop()});
+</script>
+</body>
+</html>
